@@ -1,5 +1,5 @@
 pandas==2.2.2
-numpy
-matplotlib
-seaborn
-streamlit
+numpy>=1.26,<2.1
+matplotlib>=3.8
+seaborn>=0.13
+streamlit>=1.30

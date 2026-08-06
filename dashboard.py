@@ -49,10 +49,52 @@ if not df.empty:
         st.markdown("- Dampak Keterlambatan Pengiriman")
         st.markdown("- Performa Kategori & Tren Pendapatan")
         st.markdown("- Analisis RFM Pelanggan")
+        st.markdown("---")
+
+        # --- Filter Interaktif ---
+        st.subheader("🔍 Filter Data")
+
+        min_date = df["order_purchase_timestamp"].min().date()
+        max_date = df["order_purchase_timestamp"].max().date()
+
+        date_range = st.date_input(
+            "Rentang Tanggal Pembelian",
+            value=[min_date, max_date],
+            min_value=min_date,
+            max_value=max_date,
+        )
+        # Jaga-jaga jika pengguna baru memilih 1 tanggal
+        if isinstance(date_range, (list, tuple)) and len(date_range) == 2:
+            start_date, end_date = date_range
+        else:
+            start_date, end_date = min_date, max_date
+
+        state_options = sorted(df["customer_state"].dropna().unique().tolist())
+        selected_states = st.multiselect(
+            "Negara Bagian (Customer State)",
+            options=state_options,
+            default=state_options,
+        )
+
+    # --- Terapkan Filter ke DataFrame ---
+    df = df[
+        (df["order_purchase_timestamp"].dt.date >= start_date)
+        & (df["order_purchase_timestamp"].dt.date <= end_date)
+        & (df["customer_state"].isin(selected_states))
+    ]
 
     # --- Main Content ---
     st.title("E-Commerce Public Dataset Analysis 📊")
+    st.caption(
+        f"Menampilkan data pesanan dari **{start_date}** sampai **{end_date}** "
+        f"untuk **{len(selected_states)}** negara bagian terpilih "
+        f"({len(df):,} baris data)."
+    )
     st.markdown("---")
+
+    if df.empty:
+        st.warning("Tidak ada data yang cocok dengan filter yang dipilih. Silakan ubah rentang tanggal atau negara bagian.")
+        st.stop()
 
     # 1. Keterlambatan Pengiriman & Skor Ulasan
     st.header("1. Dampak Keterlambatan Pengiriman")
