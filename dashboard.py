@@ -25,6 +25,14 @@ def load_data():
         if col in df.columns:
             df[col] = pd.to_datetime(df[col])
 
+    # Hanya pertimbangkan pesanan yang benar-benar berstatus 'delivered'.
+    # Pesanan yang batal/tidak pernah terkirim memiliki order_delivered_customer_date
+    # kosong (NaT), sehingga delay-nya NaN. Karena NaN > 0 selalu False, baris tersebut
+    # akan salah dilabel 'Tepat Waktu' jika difilter SESUDAH klasifikasi. Maka dari itu,
+    # filter status dilakukan di sini, SEBELUM delivery_delay_days & delivery_status dihitung.
+    if 'order_status' in df.columns:
+        df = df[df['order_status'] == 'delivered'].copy()
+
     # Buat kolom delivery_status jika belum ada di main_data.csv
     if 'delivery_status' not in df.columns and 'order_delivered_customer_date' in df.columns and 'order_estimated_delivery_date' in df.columns:
         df['delivery_delay_days'] = (df['order_delivered_customer_date'] - df['order_estimated_delivery_date']).dt.days
